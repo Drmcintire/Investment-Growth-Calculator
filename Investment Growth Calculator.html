@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Investment Growth Calculator</title>
+<meta name="claude:search" content="A free investment growth calculator. Enter a starting balance, regular contributions, return rate, fees and years to see projected balance, a growth chart and a year-by-year table. Supports stopping contributions early, withdrawals, inflation and tax. Includes Dave Ramsey’s 7 Baby Steps, account types (401(k), Roth IRA, HSA, 529, Coverdell ESA) and investing rules. Similar to a compound interest or retirement savings calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--text:#1a1d21;--muted:#667085;--line:#e4e7ec;--blue:#3b6fd4;--green:#2f9e6b;--red:#d14343;--orange:#d9822b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141a;--card:#1c1f27;--text:#eceef2;--muted:#9aa3b2;--line:#2c313c;--blue:#6b97f0;--green:#4fc08d;--red:#f06a6a;--orange:#f0a35a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141a;--card:#1c1f27;--text:#eceef2;--muted:#9aa3b2;--line:#2c313c;--blue:#6b97f0;--green:#4fc08d;--red:#f06a6a;--orange:#f0a35a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 2px}
+.sub{color:var(--muted);margin:0 0 16px}
+.grid{display:grid;gap:16px}
+@media(min-width:820px){.grid{grid-template-columns:360px 1fr;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+.card+.card{margin-top:16px}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:.95rem}
+label.chk{justify-content:flex-start}
+input[type=number],select{width:120px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;text-align:right}
+select{text-align:left;width:150px}
+input[type=checkbox]{width:18px;height:18px}
+.hide{display:none}
+.big{font-size:2.4rem;font-weight:700;line-height:1.1;margin:2px 0}
+.warn{color:var(--red);font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px}
+.stat span{display:block;font-size:.75rem;color:var(--muted)}
+.stat b{font-size:1.05rem}
+svg{width:100%;height:auto;display:block}
+.grid-l{stroke:var(--line);stroke-width:1}
+.ax{fill:var(--muted);font-size:10px}
+.pr{fill:var(--blue)}.gr{fill:var(--green)}
+.legend{display:flex;gap:14px;font-size:.85rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.row:last-child{border:0}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+summary{cursor:pointer;font-weight:600}
+.slot{border:1px dashed var(--line);border-radius:10px;padding:12px;color:var(--muted);font-size:.85rem;text-align:center}
+.promo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.promo p{margin:0;font-size:.9rem}
+.tag{font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--muted)}
+.note{color:var(--muted);font-size:.8rem;margin-top:16px}
+.hint{color:var(--muted);font-size:.8rem;padding:2px 0 6px}
+.btn{border:1px solid var(--blue);background:transparent;color:var(--blue);border-radius:99px;padding:7px 12px;font:inherit;font-size:.85rem;cursor:pointer;margin:4px 6px 0 0}
+ul.l,ol.l{margin:6px 0 0;padding-left:20px;font-size:.92rem}
+#chart{touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none}
+.scrub{display:flex;flex-wrap:wrap;gap:6px 18px;min-height:2.9em;margin-bottom:6px}
+.scrub span{display:block;font-size:.72rem;color:var(--muted)}
+.scrub b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+ul.l li,ol.l li{margin:5px 0}
+.ref td,.ref th{white-space:normal;text-align:left;vertical-align:top}
+.ref td:first-child{font-weight:600;min-width:120px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Investment Growth Calculator</h1>
+<p class="sub">Change anything and the estimate updates instantly. Includes Dave Ramsey’s Baby Steps, account types and investing rules below.</p>
+<div class="grid">
+<div>
+<div class="card"><h2>Starting point</h2>
+<label>Starting balance ($)<input type="number" id="start" value="1000" inputmode="decimal" step="any"></label>
+<label>Years in account<input type="number" id="years" value="30" inputmode="decimal" step="any"></label></div>
+<div class="card"><h2>Contributions</h2>
+<label>Amount ($)<input type="number" id="contrib" value="200" inputmode="decimal" step="any"></label>
+<label>How often<select id="freq"><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option></select></label>
+<label>Yearly raise in amount (%)<input type="number" id="raise" value="0" inputmode="decimal" step="any"></label>
+<label class="chk"><input type="checkbox" id="stopOn">&nbsp;Stop contributing early</label>
+<label id="stopRow" class="hide">Stop after (years)<input type="number" id="stopYears" value="20" inputmode="decimal" step="any"></label></div>
+<div class="card"><h2>Growth</h2>
+<label>Account type<select id="acct" style="width:190px"><option value="roth" selected>Roth IRA / Roth 401(k)</option><option value="trad">Traditional 401(k), 403(b), TSP, IRA</option><option value="hsa">HSA</option><option value="edu">529 or Coverdell ESA</option><option value="brokerage">Regular brokerage</option></select></label><div class="hint" id="acctNote"></div>
+<label>Annual return (%)<input type="number" id="rate" value="7" inputmode="decimal" step="any"></label>
+<label>Yearly fee (%)<input type="number" id="fee" value="0.1" inputmode="decimal" step="any"></label>
+<label>Compounding<select id="comp"><option value="daily">Daily</option><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option><option value="annually">Annually</option></select></label></div>
+<div class="card"><h2>Dave Ramsey shortcuts</h2>
+<label>Household income ($/yr)<input type="number" id="income" value="75000" inputmode="decimal" step="any"></label>
+<button class="btn" id="dr15" type="button">Invest 15% of income (monthly)</button><button class="btn" id="dr12" type="button">Use Dave’s 12% return</button>
+<div class="hint">Dave assumes about 12% a year and an 8% withdrawal rate. Many planners use 6–8% returns and a 4% withdrawal rate, so check both.</div></div>
+<div class="card"><h2>Withdrawals</h2>
+<label class="chk"><input type="checkbox" id="wOn">&nbsp;Take money out</label>
+<div id="wRows" class="hide">
+<label>Start after (years)<input type="number" id="wStart" value="25" inputmode="decimal" step="any"></label>
+<label>Per month ($)<input type="number" id="wAmt" value="2000" inputmode="decimal" step="any"></label>
+<label class="chk"><input type="checkbox" id="wInfl" checked>&nbsp;Raise with inflation</label></div></div>
+<div class="card"><h2>Inflation and tax</h2>
+<label>Inflation (%)<input type="number" id="infl" value="2.5" inputmode="decimal" step="any"></label>
+<label><span id="taxLbl">Tax at the end (%)</span><input type="number" id="tax" value="0" inputmode="decimal" step="any"></label></div>
+</div>
+<div>
+<div class="card"><h2 id="resTitle">Result</h2>
+<div class="big" id="final"></div>
+<div class="warn" id="depleted"></div>
+<div class="stats" id="stats"></div></div>
+<div class="card"><h2>Growth over time</h2><div class="scrub" id="scrub"></div><div id="chart"></div>
+<div class="legend"><span><i style="background:var(--blue)"></i>Money in</span><span><i style="background:var(--green)"></i>Growth</span></div><button class="btn" id="replay" type="button">Test</button></div>
+<div class="card"><h2>What if returns differ?</h2><div id="whatif"></div></div>
+<div class="card"><details><summary>Dave Ramsey’s 7 Baby Steps</summary><ol class="l"><li><b>Save $1,000</b> for a starter emergency fund.</li><li><b>Pay off all debt</b> except the house, smallest balance first (debt snowball).</li><li><b>Fully fund your emergency fund:</b> 3–6 months of expenses.</li><li><b>Invest 15%</b> of household income in retirement.</li><li><b>Save for your kids’ college.</b></li><li><b>Pay off your home</b> early.</li><li><b>Build wealth and give.</b></li></ol></details></div>
+<div class="card"><details><summary>Accounts Dave talks about (2026 limits)</summary><div class="tbl ref"><table><tr><th>Account</th><th>What to know</th></tr>
+<tr><td>Emergency fund</td><td>Cash in a savings account. $1,000 at Step 1, then 3–6 months of expenses at Step 3.</td></tr>
+<tr><td>Sinking funds</td><td>Savings buckets for irregular costs (car repairs, gifts, insurance, vacations).</td></tr>
+<tr><td>401(k), 403(b), TSP</td><td>Pre-tax. $24,500 (+$8,000 age 50+, $11,250 age 60–63). Take the employer match.</td></tr>
+<tr><td>Roth 401(k)</td><td>After-tax, tax-free growth. Shares the same $24,500 limit.</td></tr>
+<tr><td>Roth IRA</td><td>$7,500 (+$1,100 age 50+), income limits apply. Tax-free growth and withdrawals in retirement.</td></tr>
+<tr><td>Traditional IRA</td><td>Pre-tax. Shares the $7,500 IRA limit with the Roth.</td></tr>
+<tr><td>HSA</td><td>$4,400 single, $8,750 family (+$1,000 age 55+). Needs a high-deductible health plan.</td></tr>
+<tr><td>SEP-IRA, SIMPLE IRA, Solo 401(k)</td><td>For self-employed and small business. SEP up to $72,000 (25% of pay), SIMPLE $17,000.</td></tr>
+<tr><td>529 plan</td><td>Tax-free for school costs. No federal annual limit; states set caps.</td></tr>
+<tr><td>Coverdell ESA</td><td>Education account, $2,000 per child per year.</td></tr>
+<tr><td>Regular brokerage</td><td>Baby Step 7, after the tax-advantaged accounts. No limit, no tax break.</td></tr></table></div></details></div>
+<div class="card"><details><summary>What Dave says to invest in</summary><ul class="l"><li>Put <b>25% each</b> in four types of mutual funds: growth and income, growth, aggressive growth, and international.</li><li>Pick funds with a long track record (10+ years) and work with an investing pro, such as a SmartVestor Pro.</li><li>Order of retirement investing: employer match first, then Roth IRA, then the rest into the 401(k).</li><li>Don’t invest for retirement during Steps 1–3, except the employer match if you must.</li><li>He steers away from whole life insurance, annuities, target-date funds, bonds, crypto and day trading.</li></ul></details></div>
+<div class="card"><details><summary>Other money rules Dave teaches</summary><ul class="l"><li><b>Zero-based budget:</b> give every dollar a job before the month starts.</li><li><b>Four Walls:</b> food, utilities, shelter and transportation come first.</li><li><b>No debt, no credit cards;</b> use cash, debit or envelopes.</li><li><b>Debt snowball:</b> list debts smallest to largest and attack them in that order.</li><li><b>Home:</b> 15-year fixed mortgage, payment at most 25% of take-home pay, 10–20% down.</li><li><b>Cars:</b> total value of your cars no more than half your yearly income; pay cash when you can.</li><li><b>College:</b> avoid student loans; use scholarships, work, ESA or 529, and cash flow.</li><li><b>Insurance:</b> term life at 10–12 times income for 15–20 years, plus health, auto, home or renters, disability and long-term care.</li><li><b>Estate planning:</b> a will, and beneficiaries on every account.</li><li><b>Giving:</b> give generously; he often mentions 10%.</li></ul></details></div>
+<div class="slot">Ad space (display ad goes here)</div>
+<div class="card promo"><p><b>Save and compare scenarios</b><br>Keep your plans and see them side by side.</p><span class="tag">Premium subscription, coming soon</span></div>
+<div class="card promo"><p><b>Printable investing planner</b><br>A worksheet to set goals and track progress.</p><span class="tag">One-time purchase, coming soon</span></div>
+<div class="card"><details><summary>Year by year</summary><div class="tbl" id="table"></div></details></div>
+</div>
+</div>
+<p class="note">This is an estimate that assumes the same return every year. Real markets vary, and this is not financial advice. Limits shown are 2026 IRS figures. Not affiliated with Ramsey Solutions.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:0};
+const fmt=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+const money=x=>fmt.format(x);
+const FREQ={weekly:52,biweekly:26,monthly:12,quarterly:4,yearly:1};
+const COMP={daily:365,monthly:12,quarterly:4,annually:1};
+const ACCT={
+roth:{tax:22,all:false,in:true,note:"Taxed as you put money in (the rate below, 22% is a placeholder). Growth and withdrawals are tax-free. 2026 limits: IRA $7,500 (+$1,100 age 50+), 401(k) $24,500."},
+trad:{tax:22,all:true,note:"Pre-tax now, so the whole balance is taxed when you take it out. 22% is a placeholder, so change it to your rate."},
+hsa:{tax:0,all:false,note:"Tax-free in and out for medical costs. 2026: $4,400 single, $8,750 family (+$1,000 age 55+). Needs a high-deductible plan."},
+edu:{tax:0,all:false,note:"Grows tax-free when used for school costs. Coverdell: $2,000 per child per year. 529: no federal annual limit."},
+brokerage:{tax:15,all:false,note:"No limit and no tax break. Gains are taxed; 15% is a placeholder, so change it to your rate."}};
+function read(){return{start:Math.max(0,num("start")),years:Math.max(0,num("years")),contrib:num("contrib"),freq:FREQ[$("freq").value],raise:num("raise")/100,stopOn:$("stopOn").checked,stopYears:num("stopYears"),rate:num("rate"),fee:num("fee"),comp:COMP[$("comp").value],infl:num("infl")/100,wOn:$("wOn").checked,wStart:num("wStart"),wAmt:num("wAmt"),wInfl:$("wInfl").checked,tax:ACCT[$("acct").value].in?0:num("tax")/100,taxIn:ACCT[$("acct").value].in?Math.min(.99,num("tax")/100):0,taxAll:ACCT[$("acct").value].all}}
+function sim(s){
+  const days=Math.round(s.years*365);
+  let bal=s.start,contributed=bal,withdrawn=0,rows=[],depleted=null,taxPaid=0;
+  if(days>0){
+    const net=Math.max(-0.99,(s.rate-s.fee)/100);
+    const eff=Math.pow(1+net/s.comp,s.comp)-1;
+    const g=Math.pow(1+eff,1/365)-1;
+    const stopDay=Math.round(s.stopYears*365),wDay=Math.round(s.wStart*365);
+    let yc=0,yg=0,yw=0;
+    for(let d=1;d<=days;d++){
+      const yi=Math.floor((d-1)/365);
+      const gr=bal*g;bal+=gr;yg+=gr;
+      if(!s.stopOn||d<=stopDay){
+        const c=Math.floor(d*s.freq/365)-Math.floor((d-1)*s.freq/365);
+        if(c>0&&s.contrib>0){const g0=s.contrib*Math.pow(1+s.raise,yi)*c,a=g0*(1-s.taxIn);bal+=a;contributed+=a;yc+=a;taxPaid+=g0-a}
+      }
+      if(s.wOn&&d>wDay&&s.wAmt>0){
+        const c=Math.floor(d*12/365)-Math.floor((d-1)*12/365);
+        if(c>0){let a=s.wAmt*c;if(s.wInfl)a*=Math.pow(1+s.infl,yi);const t=Math.min(bal,a);bal-=t;withdrawn+=t;yw+=t;if(bal<=0.005&&depleted===null)depleted=d/365}
+      }
+      if(d%365===0||d===days){rows.push({year:Math.ceil(d/365),bal,net:contributed-withdrawn,yc,yg,yw});yc=yg=yw=0}
+    }
+  }
+  const taxBase=s.taxAll?bal:Math.max(0,bal-(contributed-withdrawn));
+  return{rows,taxPaid,final:bal,contributed,withdrawn,growth:bal+withdrawn-contributed,real:bal/Math.pow(1+s.infl,s.years),tax:taxBase*s.tax,depleted};
+}
+function short(v){return v>=1e6?"$"+(v/1e6).toFixed(1)+"M":v>=1e3?"$"+Math.round(v/1e3)+"k":"$"+Math.round(v)}
+let G=null;const SC={t:null,drag:false};
+function setScrub(t){
+if(!G||!G.live)return;
+if(t==null)t=SC.t==null?G.n:SC.t;
+t=Math.max(0,Math.min(G.n,t));SC.t=t;
+const b=cr(G.bal,t),m=Math.min(b,cr(G.net,t)),x=G.X(t),l=$("sl");
+l.setAttribute("x1",x);l.setAttribute("x2",x);l.setAttribute("y1",G.pt);l.setAttribute("y2",G.base);l.style.display="";
+[["sc1",m],["sc2",b]].forEach(([id,v])=>{const c=$(id);c.setAttribute("cx",x);c.setAttribute("cy",G.Y(v));c.style.display=""});
+$("scrub").innerHTML=`<div><span>Year</span><b>${t.toFixed(1)}</b></div><div><span>Money in</span><b style="color:var(--blue)">${money(m)}</b></div><div><span>Growth</span><b style="color:var(--green)">${money(b-m)}</b></div><div><span>Balance</span><b>${money(b)}</b></div>`;
+}
+const cr=(a,t)=>{const n=a.length-1,i=Math.min(n-1,Math.floor(t)),f=t-i,p0=a[Math.max(i-1,0)],p1=a[i],p2=a[i+1],p3=a[Math.min(i+2,n)];return Math.max(0,.5*(2*p1+(p2-p0)*f+(2*p0-5*p1+4*p2-p3)*f*f+(3*p1-p0-3*p2+p3)*f*f*f))};
+function chart(rows,u=1){
+  if(!rows.length)return"";
+  const n=rows.length,W=600,H=240,pl=48,pb=22,pt=8,pr=6,ph=H-pt-pb,base=H-pb;
+  const bal=[LAST.start,...rows.map(r=>r.bal)],net=[LAST.start,...rows.map(r=>Math.max(0,Math.min(r.bal,r.net)))];
+  const max=Math.max(1,...bal),X=t=>pl+t/n*(W-pl-pr),Y=v=>base-ph*v/max,head=u*n;G={n,X,Y,bal,net,base,pt,live:u>=1};
+  let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Balance by year">`;
+  for(let i=0;i<=4;i++){const y=pt+ph*(1-i/4);o+=`<line class="grid-l" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text class="ax" x="${pl-5}" y="${y+3}" text-anchor="end">${short(max*i/4)}</text>`}
+  const path=a=>{let d="M"+X(0)+" "+base;const N=Math.max(2,Math.ceil(head*6));for(let k=0;k<=N;k++){const t=head*k/N;d+="L"+X(t).toFixed(1)+" "+Y(cr(a,t)).toFixed(1)}return d+"L"+X(head).toFixed(1)+" "+base+"Z"};
+  o+=`<path class="gr" d="${path(bal)}"/><path class="pr" d="${path(net)}"/>`;
+  const step=Math.ceil(n/8);
+  for(let k=1;k<=n;k++)if((k%step===0&&n-k>=step*.6)||k===n)o+=`<text class="ax" x="${X(k)}" y="${H-6}" text-anchor="middle">${rows[k-1].year}</text>`;
+  o+='<line id="sl" stroke="var(--text)" stroke-opacity=".55" stroke-width="1" style="display:none"/><circle id="sc1" r="5" fill="#fff" stroke="var(--blue)" stroke-width="2.5" style="display:none"/><circle id="sc2" r="5.5" fill="#fff" stroke="var(--green)" stroke-width="2.5" style="display:none"/>';
+  return o+"</svg>";
+}
+function update(){
+  stopAnim();saveNow();
+  $("stopRow").classList.toggle("hide",!$("stopOn").checked);
+  $("wRows").classList.toggle("hide",!$("wOn").checked);
+  const s=read(),r=sim(s);
+  $("resTitle").textContent="Balance after "+s.years+" years";
+  $("final").textContent=money(r.final);
+  $("depleted").textContent=r.depleted!==null?"Money runs out around year "+r.depleted.toFixed(1)+".":"";
+  const stats=[["Money you put in",r.contributed,"var(--blue)"],["Growth earned",r.growth,"var(--green)"],["In today’s dollars",r.real,"var(--orange)"]];
+  if(s.taxIn>0)stats.push(["Tax paid going in",r.taxPaid,"var(--red)"]);
+  if(s.tax>0)stats.push(["After estimated tax",r.final-r.tax,"var(--text)"]);
+  if(s.wOn)stats.push(["Total withdrawn",r.withdrawn,"var(--red)"]);
+  $("stats").innerHTML=stats.map(x=>`<div class="stat"><span>${x[0]}</span><b style="color:${x[2]}">${money(x[1])}</b></div>`).join("");
+  LAST={rows:r.rows,final:r.final,start:s.start};$("chart").innerHTML=chart(r.rows);setScrub();
+  const w=d=>sim({...s,rate:s.rate+d}).final;
+  $("whatif").innerHTML=[[-2,w(-2)],[0,r.final],[2,w(2)]].map(x=>`<div class="row"><span${x[0]===0?' style="font-weight:600"':""}>${+(s.rate+x[0]).toFixed(2)}% return${x[0]===0?" (your estimate)":""}</span><b>${money(x[1])}</b></div>`).join("");
+  $("table").innerHTML="<table><tr><th>Year</th><th>Added</th><th>Growth</th><th>Withdrawn</th><th>Balance</th></tr>"+r.rows.map(x=>`<tr><td>${x.year}</td><td>${money(x.yc)}</td><td>${money(x.yg)}</td><td>${money(x.yw)}</td><td>${money(x.bal)}</td></tr>`).join("")+"</table>";
+}
+function acct(setTax){const a=ACCT[$("acct").value]||ACCT.roth;if(setTax!==false)$("tax").value=a.tax;$("taxLbl").textContent=a.in?"Tax on each contribution (%)":"Tax at the end (%)";$("acctNote").textContent=a.note}
+$("acct").addEventListener("change",acct);
+$("dr12").onclick=()=>{$("rate").value=12;update()};
+$("dr15").onclick=()=>{const i=num("income");if(i>0){$("contrib").value=Math.round(i*0.15/12);$("freq").value="monthly";update()}};
+const SAVE=["start","years","contrib","freq","raise","stopOn","stopYears","rate","fee","comp","wOn","wStart","wAmt","wInfl","infl","tax","acct","income"],KEY="igc-settings";
+function loadSaved(){try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");SAVE.forEach(id=>{const e=$(id);if(e&&id in o){if(e.type==="checkbox")e.checked=!!o[id];else e.value=o[id]}})}catch(x){}}
+function saveNow(){try{const o={};SAVE.forEach(id=>{const e=$(id);o[id]=e.type==="checkbox"?e.checked:e.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(x){}}
+loadSaved();if($("acct").value==="roth"&&!num("tax"))$("tax").value=22;acct(false);
+let LAST=null;const ANIM={raf:0};
+function stopAnim(){cancelAnimationFrame(ANIM.raf)}
+function play(){
+stopAnim();
+if(!LAST||!LAST.rows.length||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+const rows=LAST.rows,final=LAST.final,n=rows.length,D=2000,t0=performance.now();
+$("chart").innerHTML=chart(rows,0);$("scrub").textContent="";$("final").textContent=money(LAST.start);
+const tick=now=>{
+const u=Math.min(1,(now-t0)/D),v=cr([LAST.start,...rows.map(r=>r.bal)],u*n);
+$("chart").innerHTML=chart(rows,u);$("final").textContent=money(u>=1?final:v);if(u>=1)setScrub();
+if(u<1)ANIM.raf=requestAnimationFrame(tick);
+};
+ANIM.raf=requestAnimationFrame(tick);
+}
+$("replay").onclick=play;
+const ch=$("chart"),scrubTo=e=>{if(!G||!G.live)return;const r=ch.getBoundingClientRect();setScrub(((e.clientX-r.left)/r.width*600-48)/546*G.n)};
+ch.addEventListener("pointerdown",e=>{SC.drag=true;try{ch.setPointerCapture(e.pointerId)}catch(x){}scrubTo(e)});
+ch.addEventListener("pointermove",e=>{if(SC.drag||e.pointerType==="mouse")scrubTo(e)});
+["pointerup","pointercancel"].forEach(ev=>ch.addEventListener(ev,()=>{SC.drag=false}));
+document.addEventListener("input",update);
+document.addEventListener("change",update);
+update();
+</script>
+</body>
+</html>
